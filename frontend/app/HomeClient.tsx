@@ -56,6 +56,11 @@ function HUDReadout({ label, value }: { label: string; value: string }) {
    TRUSTED BY / PORTFOLIO LOGOS
 ───────────────────────────────────────────── */
 const BRAND_LOGOS = [
+  { name: "Ruchi Masala", logoUrl: "/images/ruchi-masala-clean.png", slug: "ruchi-masala" },
+  { name: "Motwani Constructions", logoUrl: "/images/motwani-constructions-clean.png", slug: "motwani-constructions" },
+  { name: "NIF Global Bhubaneswar", logoUrl: "/images/nif-global-clean.png", slug: "nif-global" },
+  { name: "Property Odisha", logoUrl: "/images/property-odisha-clean.png", slug: "property-odisha" },
+  { name: "ANDY Make-up & Arts", logoUrl: "/images/andy-makeup-clean.png", slug: "andy-makeup-artist" },
   { name: "Shree Radha Groups", logoUrl: "/images/shree-radha-groups-clean.png", slug: "shree-radha-groups" },
   { name: "FirstCry Intellitots", logoUrl: "/images/firstcry-intellitots-clean.png", slug: "firstcry-intellitots" },
   { name: "Sandal Verse", logoUrl: "/images/sandal-verse-clean.png", slug: "sandal-verse" },
@@ -522,6 +527,10 @@ function PricingSection() {
 ───────────────────────────────────────────── */
 
 const TESTIMONIALS = [
+  { quote: "BotMate's production quality for our corporate event shoots and product photography was exceptional. They captured the essence of Ruchi's heritage and quality with complete professionalism.", name: "Mr. Arbind Sahoo",  company: "Ruchi Foodline",     initials: "AS", result: "Premier Shoots"      },
+  { quote: "BotMate worked as the Event Planner of NAVYATA 2026 and did an incredible job managing celebrity guests, influencers, and runway operations for NIF Global Bhubaneswar.", name: "Mr. Asutosh Panda",  company: "NIF Global BBSR",     initials: "AP", result: "NAVYATA 2026" },
+  { quote: "BotMate manages the entire digital marketing and promotions for Property Odisha. From targeted ad funnels to social reach, they consistently drive high-ticket property inquiries across Odisha.", name: "Mr. Biswajit Panigrahi", company: "Property Odisha", initials: "BP", result: "360° Digital Growth" },
+  { quote: "BotMate manages our entire digital marketing, videography, and cinematic edits with incredible artistic precision. They keep our calendar booked full year-round!", name: "Mr. A Palai AKA ANDY", company: "ANDY Make-up & Arts", initials: "AP", result: "Viral Reach" },
   { quote: "BotMate transformed our online presence completely. Our leads tripled in just 3 months. The team is incredibly professional and results-driven.", name: "Arjun Mehta",   company: "UrbanVibe Co.",      initials: "AM", result: "3× More Leads"      },
   { quote: "The AI chatbot they built for us handles 80% of our customer queries automatically. Absolute game-changer for our e-commerce store.",             name: "Priya Sharma",  company: "GlowBox India",      initials: "PS", result: "80% Queries Auto"   },
   { quote: "From SEO to paid ads, BotMate manages everything seamlessly. We're consistently hitting 5x ROAS on our campaigns now.",                          name: "Rohan Kapoor",  company: "TechNest Solutions", initials: "RK", result: "5× ROAS"            },
