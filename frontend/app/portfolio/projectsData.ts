@@ -41,7 +41,7 @@ export const PROJECTS: Project[] = [
     tagline: "High-energy influencer marketing and cinematic video production for Odisha's premier Starbucks at Nexus Esplanade Mall.",
     result: "1.2M+ Reach & Viral Reels",
     metrics: ["1.2M+ Video Impressions", "25+ Top Influencers Activated", "40K+ Store Footfall Boost", "4.9★ Client Rating"],
-    challenge: "Starbucks' flagship outlet at Nexus Esplanade Mall, Bhubaneswar (Odisha's landmark debut store) needed to generate massive buzz, engage youthful lifestyle audiences, and drive high-intent footfall across the twin cities during seasonal campaigns and new menu launches.",
+    challenge: "Starbucks' flagship outlet at Nexus Esplanade Mall, Bhubaneswar (Odisha's landmark debut store operated by Tata Starbucks Private Limited) needed to generate massive buzz, engage youthful lifestyle audiences, and drive high-intent footfall across the twin cities during seasonal beverage launches and festive campaigns.",
     solution: "BotMate directed and executed comprehensive Influencer Marketing and Cinematic Video Production. We collaborated with top regional lifestyle creators, fashion influencers, and food vloggers to produce aesthetic cafe walkthroughs, seasonal beverage tasting reels, and viral short-form storytelling that positioned Starbucks Esplanade as the ultimate youth lifestyle hub.",
     website: "https://starbucks.in",
     topBadge: "INFLUENCER MARKETING & VIDEO PRODUCTION",
@@ -52,8 +52,8 @@ export const PROJECTS: Project[] = [
     metricLabel: "CAMPAIGN REACH",
     logoUrl: "/images/starbucks-clean.svg",
     testimonial: {
-      author: "Store Operations Team",
-      role: "Retail Experience, Starbucks Nexus Esplanade",
+      author: "Store Operations & Retail Experience",
+      role: "Nexus Esplanade Store Management, Tata Starbucks Pvt. Ltd.",
       text: "BotMate's influencer marketing coordination and video production quality exceeded all expectations. Their viral reels and creator collaborations captured the vibrant Starbucks store vibe perfectly, driving packed tables and remarkable social media buzz across Bhubaneswar.",
       rating: 5
     }
@@ -68,7 +68,7 @@ export const PROJECTS: Project[] = [
     tagline: "Spotlighting Apple flagship launches and festive retail campaigns through high-impact influencer marketing and cinematic video production.",
     result: "800K+ Tech Video Reach",
     metrics: ["800K+ Video Views", "18+ Tech & Lifestyle Creators", "+65% Festive Footfall", "5.0★ Client Rating"],
-    challenge: "iDestiny, the premier Apple Authorised Reseller at Nexus Esplanade Mall, Bhubaneswar, required high-octane digital marketing and cinematic promotional video content for new iPhone / MacBook launches, festive trade-in offers, and student discount campaigns to drive in-store traffic and device upgrades.",
+    challenge: "iDestiny (CS Trade Link Private Limited), the premier Apple Authorised Reseller at Nexus Esplanade Mall, Bhubaneswar, required high-octane digital marketing and cinematic promotional video content for new iPhone / MacBook launches, festive trade-in offers, and student discount campaigns to drive in-store traffic and device upgrades.",
     solution: "BotMate executed a multi-tiered Influencer Marketing and Cinematic Video Production strategy. We produced sleek unboxing reels, in-store hands-on experience videos, and partnered with prominent tech vloggers and lifestyle creators to highlight exchange bonuses, instant bank cashbacks, and device ecosystem demos—sparking major footfall spikes at Nexus Esplanade.",
     website: "https://idestiny.in",
     topBadge: "APPLE AUTHORISED RESELLER",
@@ -79,9 +79,9 @@ export const PROJECTS: Project[] = [
     metricLabel: "STORE FOOTFALL BOOST",
     logoUrl: "/images/idestiny-clean.svg",
     testimonial: {
-      author: "Store Operations & Marketing",
-      role: "Retail Marketing, iDestiny Esplanade",
-      text: "BotMate's video production and influencer campaigns for our Apple flagship launches were spot-on. They translated the sleek Apple aesthetic into compelling social content that drove massive footfall and trade-in inquiries to our Esplanade store!",
+      author: "Mr. Vijay Dugar",
+      role: "Founder, iDestiny & Director, CS Trade Link Pvt. Ltd.",
+      text: "BotMate took our Apple flagship product launches at Nexus Esplanade Mall to another level. Their influencer marketing collaborations and cinematic 4K unboxing and store walkthrough videos captured the Apple elegance flawlessly, resulting in packed stores and massive festive trade-in sales across Bhubaneswar.",
       rating: 5
     }
   },
@@ -106,9 +106,9 @@ export const PROJECTS: Project[] = [
     metricLabel: "D2C REVENUE SCALED",
     logoUrl: "/images/pranveda-clean.svg",
     testimonial: {
-      author: "Founding Team",
-      role: "Leadership, Pranveda Private Limited",
-      text: "BotMate understood the soul of Pranveda immediately. Their blend of classical Vedic aesthetics and high-converting performance marketing transformed our Swarn Kanti launch into our biggest revenue-generating campaign to date. True visionaries in D2C growth!",
+      author: "Mr. Sunil Raut & Mr. Syed Fahim Ahmad",
+      role: "Founders & Directors, Pranveda Private Limited",
+      text: "BotMate understood the soul of Pranveda's classical Ayurvedic philosophy immediately. Their branding, visual content production, and performance funnels for our flagship Swarn Kanti 24K Gold & Saffron Radiance cream drove a remarkable 3.8× surge in our D2C orders across India. True visionaries in luxury D2C growth!",
       rating: 5
     }
   },
