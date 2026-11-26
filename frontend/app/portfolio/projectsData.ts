@@ -50,7 +50,7 @@ export const PROJECTS: Project[] = [
     metricBadge: "↑ 1.2M+ Video Impressions",
     metricValue: "1.2M+",
     metricLabel: "CAMPAIGN REACH",
-    logoUrl: "/images/starbucks-clean.svg",
+    logoUrl: "/images/starbucks-clean.png",
     testimonial: {
       author: "Store Operations & Retail Experience",
       role: "Nexus Esplanade Store Management, Tata Starbucks Pvt. Ltd.",
@@ -77,7 +77,7 @@ export const PROJECTS: Project[] = [
     metricBadge: "↑ 65% In-Store Footfall",
     metricValue: "+65%",
     metricLabel: "STORE FOOTFALL BOOST",
-    logoUrl: "/images/idestiny-clean.svg",
+    logoUrl: "/images/idestiny-clean.png",
     testimonial: {
       author: "Mr. Vijay Dugar",
       role: "Founder, iDestiny & Director, CS Trade Link Pvt. Ltd.",
