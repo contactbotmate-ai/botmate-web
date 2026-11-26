@@ -58,7 +58,7 @@ function HUDReadout({ label, value }: { label: string; value: string }) {
 const BRAND_LOGOS = [
   { name: "Starbucks (Nexus Esplanade)", logoUrl: "/images/starbucks-clean.png", slug: "starbucks-esplanade" },
   { name: "iDestiny (Apple Reseller)", logoUrl: "/images/idestiny-clean.png", slug: "idestiny-apple" },
-  { name: "Pranveda", logoUrl: "/images/pranveda-clean.svg", slug: "pranveda-ayurveda" },
+  { name: "PRANVED", logoUrl: "/images/pranveda-clean.png", slug: "pranveda-ayurveda" },
   { name: "Ruchi Masala", logoUrl: "/images/ruchi-masala-clean.png", slug: "ruchi-masala" },
   { name: "Motwani Constructions", logoUrl: "/images/motwani-constructions-clean.png", slug: "motwani-constructions" },
   { name: "NIF Global Bhubaneswar", logoUrl: "/images/nif-global-clean.png", slug: "nif-global" },
