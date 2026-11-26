@@ -56,6 +56,9 @@ function HUDReadout({ label, value }: { label: string; value: string }) {
    TRUSTED BY / PORTFOLIO LOGOS
 ───────────────────────────────────────────── */
 const BRAND_LOGOS = [
+  { name: "Starbucks (Nexus Esplanade)", logoUrl: "/images/starbucks-clean.svg", slug: "starbucks-esplanade" },
+  { name: "iDestiny (Apple Reseller)", logoUrl: "/images/idestiny-clean.svg", slug: "idestiny-apple" },
+  { name: "Pranveda", logoUrl: "/images/pranveda-clean.svg", slug: "pranveda-ayurveda" },
   { name: "Ruchi Masala", logoUrl: "/images/ruchi-masala-clean.png", slug: "ruchi-masala" },
   { name: "Motwani Constructions", logoUrl: "/images/motwani-constructions-clean.png", slug: "motwani-constructions" },
   { name: "NIF Global Bhubaneswar", logoUrl: "/images/nif-global-clean.png", slug: "nif-global" },
@@ -527,6 +530,7 @@ function PricingSection() {
 ───────────────────────────────────────────── */
 
 const TESTIMONIALS = [
+  { quote: "BotMate's influencer marketing and video production for Starbucks at Nexus Esplanade Mall captured our store vibe perfectly, driving packed tables and remarkable social media buzz.", name: "Store Operations", company: "Starbucks Nexus Esplanade", initials: "SB", result: "1.2M+ Reach" },
   { quote: "BotMate's production quality for our corporate event shoots and product photography was exceptional. They captured the essence of Ruchi's heritage and quality with complete professionalism.", name: "Mr. Arbind Sahoo",  company: "Ruchi Foodline",     initials: "AS", result: "Premier Shoots"      },
   { quote: "BotMate worked as the Event Planner of NAVYATA 2026 and did an incredible job managing celebrity guests, influencers, and runway operations for NIF Global Bhubaneswar.", name: "Mr. Asutosh Panda",  company: "NIF Global BBSR",     initials: "AP", result: "NAVYATA 2026" },
   { quote: "BotMate manages the entire digital marketing and promotions for Property Odisha. From targeted ad funnels to social reach, they consistently drive high-ticket property inquiries across Odisha.", name: "Mr. Biswajit Panigrahi", company: "Property Odisha", initials: "BP", result: "360° Digital Growth" },
