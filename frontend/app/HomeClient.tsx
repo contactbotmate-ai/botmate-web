@@ -58,6 +58,7 @@ function HUDReadout({ label, value }: { label: string; value: string }) {
 const BRAND_LOGOS = [
   { name: "Wonderla Parks & Resorts", logoUrl: "/images/wonderla-clean.png", slug: "wonderla-bhubaneswar" },
   { name: "Dot & Key Skincare", logoUrl: "/images/dot-and-key-clean.png", slug: "dot-and-key" },
+  { name: "Lazy Lizard Skincare", logoUrl: "/images/lazy-lizard-clean.png", slug: "lazy-lizard" },
   { name: "Maybelline New York", logoUrl: "/images/maybelline-clean.png", slug: "maybelline-new-york" },
   { name: "GIVA Fine Silver Jewellery", logoUrl: "/images/giva-clean.png", slug: "giva-jewellery" },
   { name: "Starbucks (Nexus Esplanade)", logoUrl: "/images/starbucks-clean.png", slug: "starbucks-esplanade" },
@@ -538,6 +539,7 @@ function PricingSection() {
 const TESTIMONIALS = [
   { quote: "BotMate's creator management and cinematic video coverage for the Wonderla Bhubaneswar grand launch was phenomenal, delivering sold-out opening weekends!", name: "Marketing Lead", company: "Wonderla Bhubaneswar", initials: "WL", result: "2.5M+ Reach" },
   { quote: "BotMate's influencer creative direction and short-form video production helped us crack regional engagement with remarkable efficiency across our D2C acquisition funnels.", name: "Growth Team", company: "Dot & Key Skincare", initials: "DK", result: "3.5× ROAS" },
+  { quote: "BotMate captured the youthful luxury and glass-skin aesthetic of Lazy Lizard flawlessly. Their influencer creative direction and high-converting UGC reels helped us scale our D2C orders with incredible efficiency!", name: "Brand Team", company: "Lazy Lizard Skincare", initials: "LL", result: "3.6× ROAS" },
   { quote: "BotMate captured the sparkle and craftsmanship of GIVA's fine silver collections with breathtaking elegance. The creator reels drove massive walk-ins into our Nexus Esplanade boutique!", name: "Store Operations", company: "GIVA Fine Silver Jewellery", initials: "GV", result: "1.8M+ Reach" },
   { quote: "BotMate's creator campaigns and festive styling reels brought hundreds of young shoppers into our Bhubaneswar showrooms. Their reels resonated right with our audience!", name: "Retail Management", company: "Manish Traders", initials: "MT", result: "4.2× Footfall" },
   { quote: "BotMate's cinematic makeover reels and bridal transformation videos completely transformed our walk-in traffic. Our appointment diary has stayed packed ever since!", name: "Salon Management", company: "White Pearl Unisex Salon", initials: "WP", result: "3.2× Bookings" },

@@ -86,6 +86,33 @@ export const PROJECTS: Project[] = [
     }
   },
   {
+    slug: "lazy-lizard",
+    client: "Lazy Lizard",
+    industry: "D2C Beauty & Korean-Formulated Skincare",
+    category: "Branding",
+    gradient: "linear-gradient(135deg, #2b2310 0%, #54441c 50%, #151106 100%)",
+    initials: "LL",
+    tagline: "Scaling science-backed Korean-formulated glass-skin essentials through viral beauty creator reels, aesthetic UGC funnels, and high-conversion D2C acquisition.",
+    result: "3.6× D2C ROAS",
+    metrics: ["3.6× Paid Campaign ROAS", "1.4M+ Video Impressions", "45+ Beauty Creators Mobilized", "4.9★ Client Rating"],
+    challenge: "Lazy Lizard Skincare, an innovative D2C skincare brand specializing in barrier-repair Korean glass-skin formulations (including their signature PDRN Skinfuel Glow Serum, PDRN Boba Cream, and Matcha Ceramide Cleanser), required high-aesthetic visual storytelling, beauty creator collaborations, and performance creative funnels to establish category authority and scale e-commerce customer acquisition across India.",
+    solution: "BotMate orchestrated an end-to-end influencer marketing, UGC video production, and social performance campaign for Lazy Lizard. We directed aesthetic 'glass skin' morning routine reels, dermatologist educational breakdowns, and before-and-after hydration showcases with top beauty and lifestyle influencers—driving high click-through rates and profitable D2C scale across Meta and Instagram.",
+    website: "https://lazylizardcare.com",
+    topBadge: "KOREAN SKINCARE & D2C BEAUTY",
+    cardBgType: "dark",
+    tags: ["Influencer Marketing", "Glass Skin UGC Reels", "D2C Scaling", "Beauty Performance Creative"],
+    metricBadge: "↑ 3.6× Campaign ROAS",
+    metricValue: "3.6×",
+    metricLabel: "ACQUISITION ROAS",
+    logoUrl: "/images/lazy-lizard-clean.png",
+    testimonial: {
+      author: "Brand Marketing Team",
+      role: "Growth & Brand Strategy, Lazy Lizard Skincare",
+      text: "BotMate captured the youthful luxury and glass-skin aesthetic of Lazy Lizard flawlessly. Their influencer creative direction and high-converting UGC reels helped us scale our D2C orders with incredible efficiency!",
+      rating: 5
+    }
+  },
+  {
     slug: "maybelline-new-york",
     client: "Maybelline New York",
     industry: "Global Cosmetics & Beauty",
