@@ -56,6 +56,9 @@ function HUDReadout({ label, value }: { label: string; value: string }) {
    TRUSTED BY / PORTFOLIO LOGOS
 ───────────────────────────────────────────── */
 const BRAND_LOGOS = [
+  { name: "Wonderla Parks & Resorts", logoUrl: "/images/wonderla-clean.png", slug: "wonderla-bhubaneswar" },
+  { name: "Dot & Key Skincare", logoUrl: "/images/dot-and-key-clean.png", slug: "dot-and-key" },
+  { name: "Maybelline New York", logoUrl: "/images/maybelline-clean.png", slug: "maybelline-new-york" },
   { name: "Starbucks (Nexus Esplanade)", logoUrl: "/images/starbucks-clean.png", slug: "starbucks-esplanade" },
   { name: "iDestiny (Apple Premium Partner)", logoUrl: "/images/idestiny-clean.png", slug: "idestiny-apple" },
   { name: "PRANVED", logoUrl: "/images/pranveda-clean.png", slug: "pranveda-ayurveda" },
@@ -530,6 +533,8 @@ function PricingSection() {
 ───────────────────────────────────────────── */
 
 const TESTIMONIALS = [
+  { quote: "BotMate's creator management and cinematic video coverage for the Wonderla Bhubaneswar grand launch was phenomenal, delivering sold-out opening weekends!", name: "Marketing Lead", company: "Wonderla Bhubaneswar", initials: "WL", result: "2.5M+ Reach" },
+  { quote: "BotMate's influencer creative direction and short-form video production helped us crack regional engagement with remarkable efficiency across our D2C acquisition funnels.", name: "Growth Team", company: "Dot & Key Skincare", initials: "DK", result: "3.5× ROAS" },
   { quote: "BotMate's influencer marketing and video production for Starbucks at Nexus Esplanade Mall captured our store vibe perfectly, driving packed tables and remarkable social media buzz.", name: "Store Operations", company: "Starbucks Nexus Esplanade", initials: "SB", result: "1.2M+ Reach" },
   { quote: "BotMate took our Apple flagship product launches at Nexus Esplanade Mall to another level. Their influencer collaborations and 4K unboxing videos drove massive footfall and trade-in sales across Bhubaneswar.", name: "Mr. Vijay Dugar", company: "iDestiny (CS Trade Link)", initials: "VD", result: "Apple Launches" },
   { quote: "BotMate understood the soul of Pranveda immediately. Their branding and performance funnels for our flagship Swarn Kanti cream drove a 3.8× surge in D2C orders across India.", name: "Mr. Sunil Raut", company: "Pranveda Private Limited", initials: "SR", result: "3.8× D2C Surge" },
