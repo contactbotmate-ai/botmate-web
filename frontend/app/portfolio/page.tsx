@@ -1,25 +1,25 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useMemo } from "react";
 import Link from "next/link";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, AnimatePresence } from "framer-motion";
 import { AnimatedText, StaggerReveal, RevealItem } from "@/components/AnimationSystem";
 import Footer from "@/components/Footer";
-import { PROJECTS } from "./projectsData";
+import { PROJECTS, Project } from "./projectsData";
 import dynamic from "next/dynamic";
 import { useGetStarted } from "@/context/GetStartedContext";
 
 const HoloGrid = dynamic(() => import("@/components/HoloGrid"), { ssr: false, loading: () => null });
 const MorphBlob = dynamic(() => import("@/components/MorphBlob"), { ssr: false, loading: () => null });
 
-const CATEGORIES = ["All", "Influencer & Video", "Social Media", "Branding", "SEO & Ads", "Web Development"];
+const CATEGORIES = ["All", "Influencer & Video", "Social Media", "Branding", "SEO & Ads", "Web Development"] as const;
+type CategoryType = typeof CATEGORIES[number];
 
 /* ─────────────────────────────────────────────
    AR CORNER BRACKETS
-   Inline implementation matching other pages
 ───────────────────────────────────────────── */
 function ARBrackets({
-  size = 20,
+  size = 18,
   color = "#00e5ff",
   thickness = 2,
 }: {
@@ -31,30 +31,60 @@ function ARBrackets({
   const b = `${thickness}px solid ${color}`;
   return (
     <>
-      <span style={{ position: "absolute", top: 0, left: 0, width: s, height: s, borderTop: b, borderLeft: b, pointerEvents: "none" }} />
-      <span style={{ position: "absolute", top: 0, right: 0, width: s, height: s, borderTop: b, borderRight: b, pointerEvents: "none" }} />
-      <span style={{ position: "absolute", bottom: 0, left: 0, width: s, height: s, borderBottom: b, borderLeft: b, pointerEvents: "none" }} />
-      <span style={{ position: "absolute", bottom: 0, right: 0, width: s, height: s, borderBottom: b, borderRight: b, pointerEvents: "none" }} />
+      <span style={{ position: "absolute", top: 0, left: 0, width: s, height: s, borderTop: b, borderLeft: b, pointerEvents: "none", zIndex: 3 }} />
+      <span style={{ position: "absolute", top: 0, right: 0, width: s, height: s, borderTop: b, borderRight: b, pointerEvents: "none", zIndex: 3 }} />
+      <span style={{ position: "absolute", bottom: 0, left: 0, width: s, height: s, borderBottom: b, borderLeft: b, pointerEvents: "none", zIndex: 3 }} />
+      <span style={{ position: "absolute", bottom: 0, right: 0, width: s, height: s, borderBottom: b, borderRight: b, pointerEvents: "none", zIndex: 3 }} />
     </>
   );
 }
 
+const isInfluencerAndVideo = (p: Project) =>
+  p.topBadge?.toLowerCase().includes("influencer") ||
+  p.topBadge?.toLowerCase().includes("video") ||
+  p.tags.some((t) => t.toLowerCase().includes("influencer") || t.toLowerCase().includes("video"));
+
 export default function PortfolioListingPage() {
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [activeCategory, setActiveCategory] = useState<CategoryType>("All");
+  const [searchQuery, setSearchQuery] = useState("");
   const { openGetStarted } = useGetStarted();
 
   const heroRef = useRef(null);
   const heroInView = useInView(heroRef, { once: true });
 
-  const filteredProjects = activeCategory === "All"
-    ? PROJECTS
-    : activeCategory === "Influencer & Video"
-    ? PROJECTS.filter((p) =>
-        p.topBadge?.toLowerCase().includes("influencer") ||
-        p.topBadge?.toLowerCase().includes("video") ||
-        p.tags.some((t) => t.toLowerCase().includes("influencer") || t.toLowerCase().includes("video"))
-      )
-    : PROJECTS.filter((p) => p.category.toLowerCase() === activeCategory.toLowerCase());
+  // Compute category counts
+  const categoryCounts = useMemo(() => {
+    return {
+      All: PROJECTS.length,
+      "Influencer & Video": PROJECTS.filter(isInfluencerAndVideo).length,
+      "Social Media": PROJECTS.filter((p) => p.category.toLowerCase() === "social media").length,
+      Branding: PROJECTS.filter((p) => p.category.toLowerCase() === "branding").length,
+      "SEO & Ads": PROJECTS.filter((p) => p.category.toLowerCase() === "seo & ads").length,
+      "Web Development": PROJECTS.filter((p) => p.category.toLowerCase() === "web development").length,
+    };
+  }, []);
+
+  // Filter projects by category and search
+  const filteredProjects = useMemo(() => {
+    return PROJECTS.filter((p) => {
+      const matchesCategory =
+        activeCategory === "All"
+          ? true
+          : activeCategory === "Influencer & Video"
+          ? isInfluencerAndVideo(p)
+          : p.category.toLowerCase() === activeCategory.toLowerCase();
+
+      const q = searchQuery.toLowerCase().trim();
+      const matchesSearch =
+        !q ||
+        p.client.toLowerCase().includes(q) ||
+        p.industry.toLowerCase().includes(q) ||
+        p.tagline.toLowerCase().includes(q) ||
+        p.tags.some((t) => t.toLowerCase().includes(q));
+
+      return matchesCategory && matchesSearch;
+    });
+  }, [activeCategory, searchQuery]);
 
   return (
     <main className="portfolio-main">
@@ -63,6 +93,7 @@ export default function PortfolioListingPage() {
         <HoloGrid />
         <MorphBlob className="blob-1" />
         <MorphBlob className="blob-2" />
+        <div className="ambient-grid-overlay" />
       </div>
 
       <div className="portfolio-content-wrapper">
@@ -70,153 +101,260 @@ export default function PortfolioListingPage() {
         <section className="portfolio-hero" ref={heroRef}>
           <div className="hero-content">
             <motion.div
-              className="pre-tag"
+              className="cyber-badge"
               initial={{ opacity: 0, y: 15 }}
               animate={heroInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5 }}
             >
+              <span className="pulse-indicator" />
               <span className="tag-bracket">[</span>
-              <span className="tag-text">OUR WORK</span>
+              <span className="tag-text">SYSTEM ARCHIVE // VERIFIED PORTFOLIO</span>
               <span className="tag-bracket">]</span>
             </motion.div>
 
             <h1 className="hero-title">
-              <AnimatedText text="Projects We're Proud Of" el="span" delay={0.3} />
+              <AnimatedText text="Elite Work. Real Wins." el="span" delay={0.2} />
             </h1>
 
-            {/* Animated cyan underline */}
+            {/* Glowing cyan underline */}
             <motion.div
               className="title-line"
               initial={{ scaleX: 0 }}
               animate={heroInView ? { scaleX: 1 } : {}}
-              transition={{ duration: 0.8, delay: 0.8, ease: "easeOut" }}
+              transition={{ duration: 0.8, delay: 0.7, ease: "easeOut" }}
             />
 
             <p className="hero-subtitle">
-              Real brands. Real results. Here&apos;s what we&apos;ve built.
+              From global powerhouses like <strong>Starbucks</strong> and <strong>Maybelline</strong> to high-growth Indian brands like <strong>Dot &amp; Key</strong>, <strong>GIVA</strong>, and <strong>Wonderla</strong> — explore how BotMate drives viral reach, cinematic video production, and measurable revenue.
             </p>
 
-            {/* Stats row below subtitle (same style as PackagesHero stat boxes) */}
+            {/* High-Tech HUD Stats Row */}
             <motion.div
               className="hero-stats"
               initial={{ opacity: 0, y: 20 }}
               animate={heroInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.9, duration: 0.6 }}
+              transition={{ delay: 0.85, duration: 0.6 }}
             >
               {[
-                { val: "50+", label: "Clients Served" },
-                { val: "₹2Cr+", label: "Revenue Generated" },
-                { val: "98%", label: "Client Retention" },
+                { val: "21+", label: "Verified Brands", sub: "Enterprise & D2C" },
+                { val: "15M+", label: "Video Impressions", sub: "Viral Social Reach" },
+                { val: "3.8×", label: "Average ROAS", sub: "Performance Funnels" },
+                { val: "100%", label: "Delivery Record", sub: "5.0★ Rated Agency" },
               ].map((s, i) => (
                 <motion.div
                   key={i}
-                  className="hero-stat"
-                  whileHover={{ y: -3 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 20 }}
+                  className="hero-stat-card"
+                  whileHover={{ y: -4, borderColor: "rgba(0, 229, 255, 0.45)" }}
+                  transition={{ type: "spring", stiffness: 350, damping: 25 }}
                 >
-                  <ARBrackets size={8} color="rgba(0, 229, 255, 0.25)" thickness={1} />
+                  <ARBrackets size={10} color="rgba(0, 229, 255, 0.35)" thickness={1.5} />
                   <span className="hs-val">{s.val}</span>
                   <span className="hs-label">{s.label}</span>
+                  <span className="hs-sub">{s.sub}</span>
                 </motion.div>
               ))}
             </motion.div>
           </div>
         </section>
 
-        {/* ── CATEGORY FILTER BAR ── */}
-        <section className="filter-section">
-          <div className="filter-bar">
-            {CATEGORIES.map((category) => (
-              <button
-                key={category}
-                onClick={() => setActiveCategory(category)}
-                className={`filter-pill ${activeCategory === category ? "active" : ""}`}
-              >
-                {category}
-              </button>
-            ))}
+        {/* ── SEARCH & FILTER CONTROLS ── */}
+        <section className="controls-section">
+          <div className="controls-container">
+            {/* Search Input Box */}
+            <div className="search-box-wrapper">
+              <span className="search-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                placeholder="Search brands, industries, or services (e.g. Starbucks, GIVA, Skincare, Retail)..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="search-input"
+              />
+              {searchQuery && (
+                <button 
+                  onClick={() => setSearchQuery("")} 
+                  className="clear-search-btn"
+                  aria-label="Clear search"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* Filter Pills with Count Badges */}
+            <div className="filter-bar">
+              {CATEGORIES.map((category) => {
+                const count = categoryCounts[category];
+                const isActive = activeCategory === category;
+                return (
+                  <button
+                    key={category}
+                    onClick={() => setActiveCategory(category)}
+                    className={`filter-pill ${isActive ? "active" : ""}`}
+                  >
+                    <span className="pill-name">{category}</span>
+                    <span className={`pill-count ${isActive ? "pill-count-active" : ""}`}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </section>
 
         {/* ── PROJECTS CARDS GRID ── */}
         <section className="grid-section">
-          <StaggerReveal stagger={0.1} delay={0.2}>
-            <div className="projects-grid">
-              {filteredProjects.map((project) => {
-                const displayIndex = PROJECTS.findIndex(p => p.slug === project.slug) + 1;
-                const formattedIndex = String(displayIndex).padStart(2, "0");
-                return (
-                  <RevealItem key={project.slug}>
-                    <Link href={`/portfolio/${project.slug}`} className="project-card-link">
-                      <div className="project-card">
-                        {/* Top section: Dual-tone Header */}
-                        <div 
-                          className={`project-card-header card-header-${project.cardBgType}`}
-                          style={project.logoUrl ? { background: project.gradient, display: "flex", alignItems: "center", justifyContent: "center" } : {}}
-                        >
-                          {project.logoUrl ? (
-                            <div className="card-logo-wrapper">
-                              <img src={project.logoUrl} alt={`${project.client} Logo`} className="card-logo-img" />
-                            </div>
-                          ) : (
-                            <span className="top-section-badge">{project.topBadge}</span>
-                          )}
-                          <span className="large-bg-number">{formattedIndex}</span>
-                        </div>
+          {filteredProjects.length > 0 ? (
+            <StaggerReveal stagger={0.08} delay={0.1}>
+              <div className="projects-grid">
+                {filteredProjects.map((project, idx) => {
+                  const displayIndex = PROJECTS.findIndex((p) => p.slug === project.slug) + 1;
+                  const formattedIndex = String(displayIndex).padStart(2, "0");
+                  const isInfluencer = isInfluencerAndVideo(project);
 
-                        {/* Bottom section: Detailed Info */}
-                        <div className="project-card-body">
-                          <span className="card-category-tag">{project.category.toUpperCase()}</span>
-                          <h3 className="card-client-name">{project.client}</h3>
-                          <p className="card-tagline">{project.tagline}</p>
+                  return (
+                    <RevealItem key={project.slug}>
+                      <Link href={`/portfolio/${project.slug}`} className="project-card-link">
+                        <div className="project-card">
+                          <ARBrackets size={14} color="rgba(0, 229, 255, 0.3)" thickness={1.5} />
                           
-                          {/* Service Tags */}
-                          <div className="card-tags-row">
-                            {project.tags.map((tag) => (
-                              <span key={tag} className="tag-pill">{tag}</span>
-                            ))}
+                          {/* Card Ambient Glow Top */}
+                          <div className="card-top-glow" />
+
+                          {/* Top Section: Dual-Tone Gradient Showcase Header */}
+                          <div 
+                            className="project-card-header"
+                            style={{ background: project.gradient }}
+                          >
+                            {/* Radial Glow Highlight behind Logo */}
+                            <div className="header-radial-glow" />
+
+                            {/* Top HUD Badges */}
+                            <div className="card-header-hud">
+                              <span className="hud-status-badge">
+                                <span className="hud-dot" />
+                                {isInfluencer ? "INFLUENCER & VIDEO" : project.category.toUpperCase()}
+                              </span>
+                              <span className="case-index-tag">#{formattedIndex}</span>
+                            </div>
+
+                            {/* Brand Logo Container */}
+                            {project.logoUrl ? (
+                              <div className="card-logo-wrapper">
+                                <img 
+                                  src={project.logoUrl} 
+                                  alt={`${project.client} Logo`} 
+                                  className="card-logo-img" 
+                                  loading="lazy"
+                                />
+                              </div>
+                            ) : (
+                              <div className="initials-avatar">{project.initials}</div>
+                            )}
+
+                            {/* Industry Sub-Label in Header */}
+                            <div className="header-bottom-tag">
+                              <span>{project.industry}</span>
+                            </div>
                           </div>
 
-                          {/* Metrics row */}
-                          <div className="card-metrics-row">
-                            <span className="metric-highlight-badge">{project.metricBadge}</span>
-                            <div className="metric-big-stat">
-                              <span className="stat-val">{project.metricValue}</span>
-                              <span className="stat-lbl">{project.metricLabel}</span>
+                          {/* Card Body: Glassmorphism Info Section */}
+                          <div className="project-card-body">
+                            <div className="card-header-text">
+                              <h3 className="card-client-name">
+                                {project.client}
+                                <span className="arrow-external">↗</span>
+                              </h3>
+                              <p className="card-tagline">{project.tagline}</p>
+                            </div>
+
+                            {/* Service Tags Row */}
+                            <div className="card-tags-row">
+                              {project.tags.slice(0, 3).map((tag) => (
+                                <span key={tag} className="tag-pill">
+                                  {tag}
+                                </span>
+                              ))}
+                              {project.tags.length > 3 && (
+                                <span className="tag-pill tag-pill-more">
+                                  +{project.tags.length - 3}
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Metrics HUD Row */}
+                            <div className="card-metrics-row">
+                              <div className="metric-badge-wrap">
+                                <span className="metric-highlight-badge">{project.metricBadge}</span>
+                              </div>
+                              <div className="metric-big-stat">
+                                <span className="stat-val">{project.metricValue}</span>
+                                <span className="stat-lbl">{project.metricLabel}</span>
+                              </div>
+                            </div>
+
+                            {/* Interactive Footer Action */}
+                            <div className="card-footer-action">
+                              <span className="action-text">EXPLORE CASE STUDY</span>
+                              <span className="action-arrow">→</span>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    </Link>
-                  </RevealItem>
-                );
-              })}
-            </div>
-          </StaggerReveal>
-
-          {filteredProjects.length === 0 && (
+                      </Link>
+                    </RevealItem>
+                  );
+                })}
+              </div>
+            </StaggerReveal>
+          ) : (
             <div className="empty-state">
-              <p>No projects found in this category.</p>
+              <div className="empty-icon">🔍</div>
+              <h3>No projects match your search</h3>
+              <p>Try searching for a different brand, industry keyword, or reset the filter.</p>
+              <button
+                onClick={() => {
+                  setActiveCategory("All");
+                  setSearchQuery("");
+                }}
+                className="reset-filter-btn"
+              >
+                Reset All Filters
+              </button>
             </div>
           )}
         </section>
 
-        {/* ── BOTTOM CTA STRIP ── */}
+        {/* ── BOTTOM HIGH-IMPACT CTA STRIP ── */}
         <section className="portfolio-cta-banner">
+          <ARBrackets size={24} color="#00e5ff" thickness={2} />
           <MorphBlob className="cta-blob-1" />
           <MorphBlob className="cta-blob-2" />
+          <div className="cta-grid-decor" aria-hidden="true" />
+
           <div className="cta-banner-content">
-            <h2 className="cta-banner-heading">Want results like these for your brand?</h2>
-            <p className="cta-banner-sub">Join 50+ businesses already scaling with BotMate&apos;s AI-powered strategies.</p>
+            <div className="cta-badge">
+              <span className="pulse-indicator" />
+              <span>LET&apos;S ACCELERATE YOUR GROWTH</span>
+            </div>
+            <h2 className="cta-banner-heading">Ready to Turn Your Brand Into Our Next Flagship Success Story?</h2>
+            <p className="cta-banner-sub">
+              Join 50+ visionary founders, enterprises, and retail powerhouses already dominating their markets with BotMate&apos;s AI-powered growth systems, influencer marketing, and cinematic video production.
+            </p>
             <div className="cta-btns">
               <button 
                 onClick={openGetStarted} 
                 className="cta-banner-btn-primary"
               >
-                Get Started →
+                Claim Free Strategy Session →
               </button>
               <Link href="/contact" className="cta-banner-btn-outline">
-                Book a Free Call
+                Book a Discovery Call
               </Link>
             </div>
           </div>
@@ -227,12 +365,12 @@ export default function PortfolioListingPage() {
 
       <style jsx global>{`
         .portfolio-main {
-          background: #060a0f;
+          background: #05080c;
           min-height: 100vh;
           position: relative;
           color: #ffffff;
           font-family: "Montserrat", sans-serif !important;
-          padding-top: 80px; /* Offset for sticky navbar */
+          padding-top: 80px;
           overflow-x: hidden;
         }
 
@@ -248,28 +386,38 @@ export default function PortfolioListingPage() {
           z-index: 0;
         }
 
+        .ambient-grid-overlay {
+          position: absolute;
+          inset: 0;
+          background-image: 
+            linear-gradient(to right, rgba(0, 229, 255, 0.02) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(0, 229, 255, 0.02) 1px, transparent 1px);
+          background-size: 60px 60px;
+          mask-image: radial-gradient(ellipse at 50% 20%, #000 60%, transparent 100%);
+        }
+
         .blob-1 {
-          top: 15%;
+          top: 10%;
           left: -150px;
-          width: 500px;
-          height: 500px;
-          background: radial-gradient(circle, rgba(0, 229, 255, 0.05) 0%, transparent 70%);
-          opacity: 0.6;
+          width: 550px;
+          height: 550px;
+          background: radial-gradient(circle, rgba(0, 229, 255, 0.08) 0%, transparent 70%);
+          opacity: 0.7;
         }
 
         .blob-2 {
-          bottom: 20%;
+          top: 45%;
           right: -150px;
-          width: 600px;
-          height: 600px;
-          background: radial-gradient(circle, rgba(0, 229, 255, 0.04) 0%, transparent 70%);
-          opacity: 0.5;
+          width: 650px;
+          height: 650px;
+          background: radial-gradient(circle, rgba(0, 102, 255, 0.06) 0%, transparent 70%);
+          opacity: 0.6;
         }
 
         .portfolio-content-wrapper {
-          max-width: 1280px;
+          max-width: 1360px;
           margin: 0 auto;
-          padding: 40px 48px 80px;
+          padding: 30px 40px 100px;
           position: relative;
           z-index: 1;
         }
@@ -277,184 +425,271 @@ export default function PortfolioListingPage() {
         /* ── HERO SECTION ── */
         .portfolio-hero {
           position: relative;
-          padding: 100px 0 80px;
+          padding: 70px 0 60px;
           text-align: center;
-          background-color: #060a0f;
-          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66zm0 18l28 16v32l-28 16l-28-16v-32l28-16z' fill='none' stroke='%2300e5ff' stroke-opacity='0.03' stroke-width='1.5'/%3E%3C/svg%3E");
-          background-size: 56px 100px;
-          border-bottom: 1px solid rgba(0, 229, 255, 0.08);
-        }
-
-        .portfolio-hero::after {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background: radial-gradient(circle at 50% 30%, rgba(0, 229, 255, 0.05) 0%, transparent 60%);
-          pointer-events: none;
         }
 
         .hero-content {
-          max-width: 800px;
+          max-width: 920px;
           margin: 0 auto;
           position: relative;
           z-index: 2;
         }
 
-        .pre-tag {
+        .cyber-badge {
           display: inline-flex;
-          gap: 8px;
+          gap: 10px;
           align-items: center;
           margin-bottom: 24px;
+          padding: 6px 18px;
+          border-radius: 50px;
+          background: rgba(0, 229, 255, 0.04);
+          border: 1px solid rgba(0, 229, 255, 0.2);
+          box-shadow: 0 0 20px rgba(0, 229, 255, 0.08);
           font-family: monospace !important;
-          font-size: 12px;
-          letter-spacing: 0.3em;
+          font-size: 11.5px;
+          letter-spacing: 0.25em;
           color: #00e5ff;
+        }
+
+        .pulse-indicator {
+          width: 7px;
+          height: 7px;
+          background: #00e5ff;
+          border-radius: 50%;
+          box-shadow: 0 0 10px #00e5ff;
+          animation: pulseGlow 1.8s infinite;
+        }
+
+        @keyframes pulseGlow {
+          0%, 100% { transform: scale(1); opacity: 1; }
+          50% { transform: scale(1.4); opacity: 0.4; }
         }
 
         .tag-bracket {
-          color: #00e5ff;
-          font-size: 14px;
-          font-weight: bold;
-        }
-
-        .tag-text {
-          animation: tagBlink 2s ease-in-out infinite;
-        }
-
-        @keyframes tagBlink {
-          0%, 100% { opacity: 0.7; }
-          50% { opacity: 1; }
+          color: rgba(0, 229, 255, 0.6);
+          font-weight: 700;
         }
 
         .hero-title {
-          font-size: clamp(38px, 6vw, 64px);
-          font-weight: 800;
+          font-size: clamp(40px, 6vw, 68px);
+          font-weight: 900;
           color: #ffffff;
-          line-height: 1.1;
-          margin: 0 0 20px;
-          letter-spacing: -1.5px;
+          line-height: 1.08;
+          margin: 0 0 16px;
+          letter-spacing: -2px;
+          background: linear-gradient(180deg, #ffffff 40%, rgba(255, 255, 255, 0.7) 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
         }
 
         .title-line {
           height: 2px;
           background: linear-gradient(90deg, transparent, #00e5ff, transparent);
           border-radius: 2px;
-          transform-origin: center;
-          margin: 0 auto 32px;
-          width: 120px;
-          box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+          margin: 0 auto 24px;
+          width: 140px;
+          box-shadow: 0 0 18px rgba(0, 229, 255, 0.5);
         }
 
         .hero-subtitle {
-          font-size: 18px;
-          color: rgba(255, 255, 255, 0.65);
-          line-height: 1.6;
-          max-width: 600px;
-          margin: 0 auto 20px;
+          font-size: 17.5px;
+          color: rgba(255, 255, 255, 0.72);
+          line-height: 1.65;
+          max-width: 760px;
+          margin: 0 auto 36px;
+          font-weight: 400;
         }
 
-        /* ── HERO STATS (PackagesHero-style) ── */
+        .hero-subtitle strong {
+          color: #00e5ff;
+          font-weight: 600;
+        }
+
+        /* ── HERO STATS HUD ROW ── */
         .hero-stats {
-          display: flex;
-          align-items: center;
-          justify-content: center;
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
           gap: 16px;
-          margin-top: 40px;
-          flex-wrap: wrap;
+          margin-top: 36px;
         }
 
-        .hero-stat {
+        .hero-stat-card {
           position: relative;
-          background: rgba(0, 229, 255, 0.02);
-          border: 1px solid rgba(0, 229, 255, 0.1);
-          border-radius: 12px;
-          padding: 16px 24px;
+          background: rgba(6, 12, 20, 0.7);
+          backdrop-filter: blur(12px);
+          border: 1px solid rgba(0, 229, 255, 0.16);
+          border-radius: 16px;
+          padding: 20px 18px;
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 4px;
-          min-width: 150px;
-          transition: all 0.3s ease;
-        }
-
-        .hero-stat:hover {
-          background: rgba(0, 229, 255, 0.04);
-          border-color: rgba(0, 229, 255, 0.3);
-          box-shadow: 0 10px 25px rgba(0, 229, 255, 0.08);
+          gap: 3px;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+          transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         .hs-val {
-          font-size: 28px;
-          font-weight: 800;
+          font-size: 32px;
+          font-weight: 900;
           color: #00e5ff;
           letter-spacing: -1px;
+          line-height: 1.1;
+          text-shadow: 0 0 20px rgba(0, 229, 255, 0.35);
         }
 
         .hs-label {
-          font-size: 11px;
-          color: rgba(255, 255, 255, 0.4);
-          text-transform: uppercase;
-          letter-spacing: 0.18em;
-          font-family: monospace !important;
+          font-size: 12px;
+          font-weight: 700;
+          color: #ffffff;
+          margin-top: 2px;
         }
 
-        /* ── CATEGORY FILTER BAR ── */
-        .filter-section {
-          padding: 40px 0;
+        .hs-sub {
+          font-size: 10px;
+          color: rgba(255, 255, 255, 0.45);
+          font-family: monospace !important;
+          letter-spacing: 0.05em;
+        }
+
+        /* ── SEARCH & FILTER BAR ── */
+        .controls-section {
+          padding: 30px 0 45px;
+        }
+
+        .controls-container {
           display: flex;
+          flex-direction: column;
+          gap: 20px;
+          align-items: center;
+        }
+
+        .search-box-wrapper {
+          position: relative;
+          width: 100%;
+          max-width: 680px;
+        }
+
+        .search-icon {
+          position: absolute;
+          left: 20px;
+          top: 50%;
+          transform: translateY(-50%);
+          color: rgba(0, 229, 255, 0.6);
+          pointer-events: none;
+        }
+
+        .search-input {
+          width: 100%;
+          background: rgba(7, 14, 24, 0.75);
+          backdrop-filter: blur(14px);
+          border: 1px solid rgba(0, 229, 255, 0.2);
+          border-radius: 50px;
+          padding: 14px 48px 14px 52px;
+          color: #ffffff;
+          font-size: 14px;
+          outline: none;
+          transition: all 0.3s ease;
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .search-input::placeholder {
+          color: rgba(255, 255, 255, 0.35);
+        }
+
+        .search-input:focus {
+          border-color: #00e5ff;
+          box-shadow: 0 0 25px rgba(0, 229, 255, 0.25);
+          background: rgba(10, 19, 32, 0.9);
+        }
+
+        .clear-search-btn {
+          position: absolute;
+          right: 18px;
+          top: 50%;
+          transform: translateY(-50%);
+          background: rgba(255, 255, 255, 0.1);
+          border: none;
+          color: rgba(255, 255, 255, 0.6);
+          width: 24px;
+          height: 24px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
           justify-content: center;
-          background: #060a0f;
+          cursor: pointer;
+          font-size: 11px;
+          transition: all 0.2s ease;
+        }
+
+        .clear-search-btn:hover {
+          background: rgba(0, 229, 255, 0.3);
+          color: #ffffff;
         }
 
         .filter-bar {
           display: flex;
-          gap: 12px;
-          overflow-x: auto;
+          gap: 10px;
+          flex-wrap: wrap;
+          justify-content: center;
           max-width: 100%;
-          padding: 4px;
-          scrollbar-width: none; /* Hide scrollbar for Firefox */
-        }
-
-        .filter-bar::-webkit-scrollbar {
-          display: none; /* Hide scrollbar for Chrome/Safari */
         }
 
         .filter-pill {
-          background: rgba(255, 255, 255, 0.02);
+          background: rgba(8, 16, 26, 0.65);
+          backdrop-filter: blur(10px);
           border: 1px solid rgba(0, 229, 255, 0.15);
-          color: rgba(255, 255, 255, 0.6);
-          font-size: 14px;
+          color: rgba(255, 255, 255, 0.7);
+          font-size: 13px;
           font-weight: 600;
-          padding: 10px 24px;
+          padding: 8px 18px;
           border-radius: 50px;
           cursor: pointer;
-          transition: all 0.25s ease;
-          white-space: nowrap;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         .filter-pill:hover {
-          border-color: rgba(0, 229, 255, 0.4);
+          border-color: rgba(0, 229, 255, 0.45);
           color: #ffffff;
+          transform: translateY(-2px);
+          box-shadow: 0 4px 15px rgba(0, 229, 255, 0.1);
         }
 
         .filter-pill.active {
-          background: #00e5ff;
+          background: rgba(0, 229, 255, 0.15);
           border-color: #00e5ff;
-          color: #060a0f;
+          color: #00e5ff;
           font-weight: 700;
-          box-shadow: 0 0 15px rgba(0, 229, 255, 0.35);
+          box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+        }
+
+        .pill-count {
+          background: rgba(255, 255, 255, 0.08);
+          border-radius: 12px;
+          padding: 2px 7px;
+          font-size: 11px;
+          font-family: monospace !important;
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .pill-count-active {
+          background: #00e5ff;
+          color: #05080c;
+          font-weight: 800;
         }
 
         /* ── PROJECTS CARDS GRID ── */
         .grid-section {
-          margin-bottom: 80px;
-          background: #060a0f;
+          margin-bottom: 90px;
         }
 
         .projects-grid {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
-          gap: 24px;
+          gap: 28px;
           align-items: stretch;
         }
 
@@ -476,35 +711,104 @@ export default function PortfolioListingPage() {
         }
 
         .project-card {
-          background: #09111a;
-          border: 1px solid rgba(255, 255, 255, 0.06);
-          border-radius: 24px;
+          background: rgba(8, 14, 22, 0.7);
+          backdrop-filter: blur(16px);
+          border: 1px solid rgba(0, 229, 255, 0.12);
+          border-radius: 20px;
           overflow: hidden;
           cursor: pointer;
           display: flex;
           flex-direction: column;
-          transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+          transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
           width: 100%;
           position: relative;
           height: 100%;
+          box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
         }
 
         .project-card-link:hover .project-card {
-          border-color: rgba(0, 229, 255, 0.35);
+          border-color: rgba(0, 229, 255, 0.45);
           transform: translateY(-8px);
-          box-shadow: 0 20px 40px rgba(0, 229, 255, 0.06);
+          box-shadow: 0 22px 50px rgba(0, 229, 255, 0.14), 0 0 30px rgba(0, 229, 255, 0.08);
         }
 
-        /* Top dual-tone section (Profile box) */
+        .card-top-glow {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 2px;
+          background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.6), transparent);
+          opacity: 0;
+          transition: opacity 0.35s ease;
+          z-index: 4;
+        }
+
+        .project-card-link:hover .card-top-glow {
+          opacity: 1;
+        }
+
+        /* Top Header: Logo Showcase */
         .project-card-header {
-          height: 190px;
+          height: 185px;
           position: relative;
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 16px;
+          padding: 20px;
           overflow: hidden;
           flex-shrink: 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .header-radial-glow {
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.08) 0%, transparent 75%);
+          pointer-events: none;
+        }
+
+        .card-header-hud {
+          position: absolute;
+          top: 14px;
+          left: 16px;
+          right: 16px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          z-index: 3;
+        }
+
+        .hud-status-badge {
+          background: rgba(5, 10, 16, 0.7);
+          backdrop-filter: blur(8px);
+          border: 1px solid rgba(0, 229, 255, 0.25);
+          color: #00e5ff;
+          font-size: 9.5px;
+          font-family: monospace !important;
+          font-weight: 700;
+          padding: 4px 10px;
+          border-radius: 50px;
+          letter-spacing: 0.08em;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+        }
+
+        .hud-dot {
+          width: 5px;
+          height: 5px;
+          background: #00e5ff;
+          border-radius: 50%;
+          box-shadow: 0 0 6px #00e5ff;
+        }
+
+        .case-index-tag {
+          font-family: monospace !important;
+          font-size: 11px;
+          font-weight: 700;
+          color: rgba(255, 255, 255, 0.45);
+          letter-spacing: 0.05em;
         }
 
         .card-logo-wrapper {
@@ -514,109 +818,105 @@ export default function PortfolioListingPage() {
           width: 100%;
           height: 100%;
           z-index: 2;
-          padding: 12px;
-          transition: transform 0.35s ease;
+          padding: 28px 16px 20px;
+          transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         .card-logo-img {
           width: 100%;
           height: 100%;
-          max-height: 120px;
-          max-width: 85%;
+          max-height: 105px;
+          max-width: 80%;
           object-fit: contain;
-          filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 12px rgba(0, 229, 255, 0.2)) brightness(1.1);
-          transition: transform 0.35s ease, filter 0.35s ease;
+          filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 10px rgba(0, 229, 255, 0.2));
+          transition: transform 0.4s ease, filter 0.4s ease;
         }
 
         .project-card-link:hover .card-logo-wrapper {
-          transform: scale(1.06);
+          transform: scale(1.08);
         }
 
         .project-card-link:hover .card-logo-img {
-          filter: drop-shadow(0 8px 24px rgba(0, 229, 255, 0.55)) brightness(1.15);
+          filter: drop-shadow(0 8px 25px rgba(0, 229, 255, 0.55)) brightness(1.15);
         }
 
-        .card-header-light {
-          background: linear-gradient(135deg, #07222c 0%, #03131b 100%);
-        }
-
-        .card-header-dark {
-          background: linear-gradient(135deg, #0b182a 0%, #050d17 100%);
-        }
-
-        .top-section-badge {
+        .initials-avatar {
+          width: 70px;
+          height: 70px;
+          border-radius: 50%;
           background: rgba(0, 229, 255, 0.1);
-          border: 1px solid rgba(0, 229, 255, 0.25);
+          border: 1px solid rgba(0, 229, 255, 0.3);
           color: #00e5ff;
-          font-size: 11px;
-          font-family: monospace !important;
-          font-weight: 700;
-          padding: 5px 12px;
-          border-radius: 50px;
-          letter-spacing: 0.5px;
+          font-size: 24px;
+          font-weight: 800;
+          display: flex;
+          align-items: center;
+          justify-content: center;
           z-index: 2;
         }
 
-        .card-header-dark .top-section-badge {
-          background: rgba(0, 102, 204, 0.15);
-          border: 1px solid rgba(0, 102, 204, 0.3);
-          color: #3399ff;
-        }
-
-        .large-bg-number {
+        .header-bottom-tag {
           position: absolute;
-          top: -10px;
-          right: 15px;
-          font-size: 100px;
-          font-weight: 900;
-          line-height: 1;
-          user-select: none;
-          z-index: 1;
+          bottom: 10px;
+          left: 16px;
+          right: 16px;
+          text-align: center;
+          font-size: 10px;
+          color: rgba(255, 255, 255, 0.55);
+          text-transform: uppercase;
+          letter-spacing: 0.12em;
+          font-family: monospace !important;
+          z-index: 2;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
 
-        .card-header-light .large-bg-number {
-          color: rgba(0, 229, 255, 0.05);
-        }
-
-        .card-header-dark .large-bg-number {
-          color: rgba(255, 255, 255, 0.03);
-        }
-
-        /* Bottom info section */
+        /* Card Body */
         .project-card-body {
-          padding: 24px;
+          padding: 24px 22px 18px;
           display: flex;
           flex-direction: column;
           flex-grow: 1;
-          background: #09111a;
-          border-top: 1px solid rgba(255, 255, 255, 0.05);
+          background: rgba(7, 13, 20, 0.88);
         }
 
-        .card-category-tag {
-          font-size: 11px;
-          font-family: monospace !important;
-          color: #00e5ff;
-          font-weight: 700;
-          letter-spacing: 1px;
-          margin-bottom: 6px;
-          display: block;
+        .card-header-text {
+          margin-bottom: 14px;
         }
 
         .card-client-name {
-          font-size: 20px;
-          font-weight: 700;
+          font-size: 21px;
+          font-weight: 800;
           color: #ffffff;
-          margin: 0 0 10px 0;
-          min-height: 28px;
+          margin: 0 0 8px 0;
           display: flex;
           align-items: center;
+          justify-content: space-between;
+          letter-spacing: -0.5px;
+          transition: color 0.25s ease;
+        }
+
+        .project-card-link:hover .card-client-name {
+          color: #00e5ff;
+        }
+
+        .arrow-external {
+          font-size: 16px;
+          color: rgba(0, 229, 255, 0.4);
+          transition: all 0.25s ease;
+        }
+
+        .project-card-link:hover .arrow-external {
+          color: #00e5ff;
+          transform: translate(2px, -2px);
         }
 
         .card-tagline {
-          font-size: 14px;
-          color: rgba(255, 255, 255, 0.6);
-          line-height: 1.5;
-          margin: 0 0 20px 0;
+          font-size: 13.5px;
+          color: rgba(255, 255, 255, 0.65);
+          line-height: 1.55;
+          margin: 0;
           min-height: 42px;
           display: -webkit-box;
           -webkit-line-clamp: 2;
@@ -624,42 +924,60 @@ export default function PortfolioListingPage() {
           overflow: hidden;
         }
 
+        /* Tags */
         .card-tags-row {
           display: flex;
           flex-wrap: wrap;
-          gap: 8px;
-          margin-bottom: 24px;
-          min-height: 58px;
-          align-content: flex-start;
+          gap: 6px;
+          margin-bottom: 20px;
+          min-height: 28px;
         }
 
         .tag-pill {
-          background: rgba(255, 255, 255, 0.02);
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          color: rgba(255, 255, 255, 0.5);
+          background: rgba(255, 255, 255, 0.03);
+          border: 1px solid rgba(0, 229, 255, 0.12);
+          color: rgba(255, 255, 255, 0.6);
           font-size: 11px;
-          padding: 4px 10px;
-          border-radius: 4px;
+          padding: 4px 9px;
+          border-radius: 6px;
           font-weight: 500;
+          transition: all 0.2s ease;
         }
 
+        .project-card-link:hover .tag-pill {
+          border-color: rgba(0, 229, 255, 0.25);
+          color: rgba(255, 255, 255, 0.85);
+        }
+
+        .tag-pill-more {
+          background: rgba(0, 229, 255, 0.08);
+          color: #00e5ff;
+        }
+
+        /* Metrics */
         .card-metrics-row {
           margin-top: auto;
-          border-top: 1px solid rgba(255, 255, 255, 0.05);
-          padding-top: 20px;
+          border-top: 1px solid rgba(255, 255, 255, 0.06);
+          padding-top: 16px;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 16px;
+          gap: 12px;
         }
 
         .metric-highlight-badge {
           background: rgba(0, 229, 255, 0.08);
+          border: 1px solid rgba(0, 229, 255, 0.2);
           color: #00e5ff;
-          font-size: 12px;
+          font-size: 11px;
           font-weight: 700;
-          padding: 8px 14px;
+          padding: 6px 12px;
           border-radius: 50px;
+          display: inline-block;
+          max-width: 160px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         .metric-big-stat {
@@ -670,10 +988,12 @@ export default function PortfolioListingPage() {
         }
 
         .stat-val {
-          font-size: 28px;
+          font-size: 26px;
           font-weight: 900;
           color: #00e5ff;
           line-height: 1;
+          letter-spacing: -0.5px;
+          text-shadow: 0 0 14px rgba(0, 229, 255, 0.3);
         }
 
         .stat-lbl {
@@ -682,173 +1002,242 @@ export default function PortfolioListingPage() {
           color: rgba(255, 255, 255, 0.4);
           text-transform: uppercase;
           letter-spacing: 0.5px;
-          margin-top: 4px;
+          margin-top: 3px;
         }
 
+        /* Interactive Footer Strip */
+        .card-footer-action {
+          margin-top: 16px;
+          padding-top: 12px;
+          border-top: 1px dashed rgba(255, 255, 255, 0.08);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          color: rgba(0, 229, 255, 0.7);
+          font-size: 11px;
+          font-family: monospace !important;
+          letter-spacing: 0.12em;
+          font-weight: 700;
+          transition: all 0.25s ease;
+        }
+
+        .action-arrow {
+          font-size: 14px;
+          transition: transform 0.25s ease;
+        }
+
+        .project-card-link:hover .card-footer-action {
+          color: #00e5ff;
+        }
+
+        .project-card-link:hover .action-arrow {
+          transform: translateX(4px);
+        }
+
+        /* Empty State */
         .empty-state {
           text-align: center;
-          padding: 60px 0;
-          color: rgba(255, 255, 255, 0.4);
-          font-size: 16px;
-        }
-
-        /* ── BOTTOM CTA STRIP ── */
-        .portfolio-cta-banner {
-          position: relative;
-          background: #09111a;
-          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66zm0 18l28 16v32l-28 16l-28-16v-32l28-16z' fill='none' stroke='%2300e5ff' stroke-opacity='0.02' stroke-width='1.5'/%3E%3C/svg%3E");
-          background-size: 56px 100px;
-          border: 1px solid rgba(0, 229, 255, 0.15);
-          border-radius: 24px;
-          padding: 64px 40px;
-          text-align: center;
-          overflow: hidden;
-          margin-top: 40px;
-          box-shadow: 0 20px 40px rgba(0,0,0,0.15);
-        }
-
-        .cta-banner-content {
-          position: relative;
-          z-index: 1;
-          max-width: 680px;
+          padding: 80px 20px;
+          background: rgba(8, 14, 22, 0.6);
+          border: 1px dashed rgba(0, 229, 255, 0.2);
+          border-radius: 20px;
+          max-width: 600px;
           margin: 0 auto;
         }
 
-        .cta-banner-heading {
-          font-size: clamp(24px, 4.5vw, 36px);
-          font-weight: 800;
+        .empty-icon {
+          font-size: 40px;
+          margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+          font-size: 22px;
+          font-weight: 700;
           color: #ffffff;
-          line-height: 1.2;
-          margin: 0 0 12px 0;
+          margin: 0 0 8px;
+        }
+
+        .empty-state p {
+          color: rgba(255, 255, 255, 0.6);
+          font-size: 14px;
+          margin-bottom: 24px;
+        }
+
+        .reset-filter-btn {
+          background: #00e5ff;
+          color: #05080c;
+          border: none;
+          padding: 10px 24px;
+          border-radius: 50px;
+          font-weight: 700;
+          font-size: 13px;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+
+        .reset-filter-btn:hover {
+          box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+          transform: translateY(-2px);
+        }
+
+        /* ── BOTTOM CTA BANNER ── */
+        .portfolio-cta-banner {
+          position: relative;
+          background: linear-gradient(135deg, rgba(8, 16, 26, 0.95) 0%, rgba(5, 10, 16, 0.98) 100%);
+          border: 1px solid rgba(0, 229, 255, 0.25);
+          border-radius: 24px;
+          padding: 64px 48px;
+          text-align: center;
+          overflow: hidden;
+          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 0 60px rgba(0, 229, 255, 0.04);
+        }
+
+        .cta-grid-decor {
+          position: absolute;
+          inset: 0;
+          background-image: 
+            linear-gradient(to right, rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+          background-size: 40px 40px;
+          pointer-events: none;
+        }
+
+        .cta-blob-1 {
+          position: absolute;
+          top: -100px;
+          left: -100px;
+          width: 350px;
+          height: 350px;
+          background: radial-gradient(circle, rgba(0, 229, 255, 0.12) 0%, transparent 70%);
+          pointer-events: none;
+        }
+
+        .cta-blob-2 {
+          position: absolute;
+          bottom: -100px;
+          right: -100px;
+          width: 350px;
+          height: 350px;
+          background: radial-gradient(circle, rgba(0, 102, 255, 0.12) 0%, transparent 70%);
+          pointer-events: none;
+        }
+
+        .cta-banner-content {
+          max-width: 780px;
+          margin: 0 auto;
+          position: relative;
+          z-index: 2;
+        }
+
+        .cta-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          background: rgba(0, 229, 255, 0.08);
+          border: 1px solid rgba(0, 229, 255, 0.25);
+          color: #00e5ff;
+          font-size: 11px;
+          font-family: monospace !important;
+          letter-spacing: 0.2em;
+          padding: 6px 16px;
+          border-radius: 50px;
+          margin-bottom: 20px;
+        }
+
+        .cta-banner-heading {
+          font-size: clamp(28px, 4vw, 44px);
+          font-weight: 900;
+          color: #ffffff;
+          line-height: 1.15;
+          margin: 0 0 16px 0;
           letter-spacing: -1px;
         }
 
         .cta-banner-sub {
           font-size: 16px;
-          color: rgba(255, 255, 255, 0.6);
+          color: rgba(255, 255, 255, 0.7);
           line-height: 1.6;
-          margin: 0 0 32px 0;
+          margin: 0 auto 36px auto;
         }
 
         .cta-btns {
           display: flex;
-          gap: 16px;
           justify-content: center;
+          gap: 16px;
           flex-wrap: wrap;
         }
 
         .cta-banner-btn-primary {
           background: #00e5ff;
-          color: #060a0f;
-          padding: 15px 38px;
-          border-radius: 50px;
-          font-weight: 700;
-          font-size: 14px;
+          color: #05080c;
           border: none;
+          border-radius: 50px;
+          padding: 16px 36px;
+          font-size: 15px;
+          font-weight: 800;
           cursor: pointer;
-          transition: all 0.25s;
-          box-shadow: 0 4px 15px rgba(0, 229, 255, 0.3);
+          transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+          box-shadow: 0 0 25px rgba(0, 229, 255, 0.35);
         }
 
         .cta-banner-btn-primary:hover {
-          background: #00c2d8;
-          box-shadow: 0 6px 20px rgba(0, 229, 255, 0.45);
-          transform: translateY(-2px);
+          transform: translateY(-3px);
+          box-shadow: 0 0 35px rgba(0, 229, 255, 0.6);
+          background: #ffffff;
         }
 
         .cta-banner-btn-outline {
           background: transparent;
           color: #ffffff;
-          padding: 13px 36px;
+          border: 1px solid rgba(255, 255, 255, 0.25);
           border-radius: 50px;
-          font-weight: 600;
-          font-size: 14px;
-          border: 2px solid rgba(255, 255, 255, 0.2);
-          cursor: pointer;
-          transition: all 0.25s;
+          padding: 16px 32px;
+          font-size: 15px;
+          font-weight: 700;
           text-decoration: none;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
+          transition: all 0.3s ease;
         }
 
         .cta-banner-btn-outline:hover {
-          border-color: rgba(255, 255, 255, 0.6);
-          background: rgba(255, 255, 255, 0.05);
-          transform: translateY(-2px);
+          border-color: #00e5ff;
+          color: #00e5ff;
+          background: rgba(0, 229, 255, 0.05);
+          transform: translateY(-3px);
         }
 
-        .cta-blob-1 {
-          top: -150px;
-          left: -150px;
-          opacity: 0.08;
-          background: radial-gradient(circle, rgba(0, 229, 255, 0.1) 0%, transparent 70%);
-        }
-
-        .cta-blob-2 {
-          bottom: -150px;
-          right: -150px;
-          opacity: 0.05;
-          background: radial-gradient(circle, rgba(0, 229, 255, 0.1) 0%, transparent 70%);
-        }
-
-        /* ── RESPONSIVE DESIGN ── */
-        @media (max-width: 1024px) {
-          .portfolio-content-wrapper {
-            padding: 40px 24px 60px;
-          }
+        /* ── RESPONSIVE BREAKPOINTS ── */
+        @media (max-width: 1200px) {
           .projects-grid {
             grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
+            gap: 22px;
+          }
+          .hero-stats {
+            grid-template-columns: repeat(2, 1fr);
           }
         }
 
         @media (max-width: 768px) {
+          .portfolio-content-wrapper {
+            padding: 20px 20px 60px;
+          }
           .portfolio-hero {
-            padding: 60px 0;
+            padding: 40px 0 30px;
           }
-
-          .hero-title {
-            font-size: 38px;
-          }
-
-          .hero-subtitle {
-            font-size: 15px;
-          }
-
           .hero-stats {
-            gap: 12px;
+            grid-template-columns: 1fr;
           }
-
-          .hero-stat {
-            padding: 12px 20px;
-            min-width: 130px;
-          }
-
-          .hs-val {
-            font-size: 24px;
-          }
-
-          .filter-section {
-            padding: 24px 0;
-          }
-
-          .filter-pill {
-            padding: 8px 18px;
-            font-size: 13px;
-          }
-
           .projects-grid {
             grid-template-columns: 1fr;
             gap: 20px;
           }
-
-          .project-card-header {
-            height: 130px;
+          .filter-bar {
+            justify-content: flex-start;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            width: 100%;
           }
-
           .portfolio-cta-banner {
-            padding: 40px 20px;
+            padding: 40px 24px;
           }
         }
       `}</style>
