@@ -57,6 +57,10 @@ function HUDReadout({ label, value }: { label: string; value: string }) {
 ───────────────────────────────────────────── */
 const BRAND_LOGOS = [
   { name: "Wonderla Parks & Resorts", logoUrl: "/images/wonderla-clean.png", slug: "wonderla-bhubaneswar" },
+  { name: "Samsung", logoUrl: "/images/samsung-clean.png", slug: "samsung-india" },
+  { name: "Nykaa", logoUrl: "/images/nykaa-clean.png", slug: "nykaa-beauty" },
+  { name: "Lakmé", logoUrl: "/images/lakme-clean.png", slug: "lakme-cosmetics" },
+  { name: "Hilary Rhoda", logoUrl: "/images/hilary-rhoda-clean.png", slug: "hilary-rhoda" },
   { name: "Dot & Key Skincare", logoUrl: "/images/dot-and-key-clean.png", slug: "dot-and-key" },
   { name: "Lazy Lizard Skincare", logoUrl: "/images/lazy-lizard-clean.png", slug: "lazy-lizard" },
   { name: "Maybelline New York", logoUrl: "/images/maybelline-clean.png", slug: "maybelline-new-york" },
@@ -538,6 +542,10 @@ function PricingSection() {
 
 const TESTIMONIALS = [
   { quote: "BotMate's creator management and cinematic video coverage for the Wonderla Bhubaneswar grand launch was phenomenal, delivering sold-out opening weekends!", name: "Marketing Lead", company: "Wonderla Bhubaneswar", initials: "WL", result: "2.5M+ Reach" },
+  { quote: "BotMate's cinematic video production and creator storytelling brought out the cutting-edge capabilities of our Galaxy devices with immense style. Their campaigns generated phenomenal organic buzz and store visits across regional markets!", name: "Regional Brand Team", company: "Samsung India", initials: "SM", result: "4.8M+ Views" },
+  { quote: "BotMate's creator collaborations and trendy video edits captured the vibrant energy of Nykaa flawlessly. Their localized campaigns drove packed aisles at our beauty boutiques during major sale weekends!", name: "Retail Marketing Team", company: "Nykaa", initials: "NK", result: "3.8M+ Reach" },
+  { quote: "BotMate delivered exceptional visual elegance for Lakmé. Their creative team produced stunning makeup reels that highlighted our shade ranges beautifully and resonated deeply with modern beauty lovers.", name: "Regional Activations Head", company: "Lakmé", initials: "LK", result: "2.9M+ Impressions" },
+  { quote: "BotMate took our digital brand presence to new heights. Their influencer video production captured the intense pigment and quality of Hilary Rhoda products with sheer perfection, boosting both our online sales and brand love!", name: "Brand Strategy Team", company: "Hilary Rhoda", initials: "HR", result: "3.4× ROAS" },
   { quote: "BotMate's influencer creative direction and short-form video production helped us crack regional engagement with remarkable efficiency across our D2C acquisition funnels.", name: "Growth Team", company: "Dot & Key Skincare", initials: "DK", result: "3.5× ROAS" },
   { quote: "BotMate captured the youthful luxury and glass-skin aesthetic of Lazy Lizard flawlessly. Their influencer creative direction and high-converting UGC reels helped us scale our D2C orders with incredible efficiency!", name: "Brand Team", company: "Lazy Lizard Skincare", initials: "LL", result: "3.6× ROAS" },
   { quote: "BotMate captured the sparkle and craftsmanship of GIVA's fine silver collections with breathtaking elegance. The creator reels drove massive walk-ins into our Nexus Esplanade boutique!", name: "Store Operations", company: "GIVA Fine Silver Jewellery", initials: "GV", result: "1.8M+ Reach" },
