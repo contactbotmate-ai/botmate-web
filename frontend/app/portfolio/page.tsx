@@ -12,7 +12,7 @@ import { useGetStarted } from "@/context/GetStartedContext";
 const HoloGrid = dynamic(() => import("@/components/HoloGrid"), { ssr: false, loading: () => null });
 const MorphBlob = dynamic(() => import("@/components/MorphBlob"), { ssr: false, loading: () => null });
 
-const CATEGORIES = ["All", "Social Media", "Web Development", "SEO & Ads", "Branding"];
+const CATEGORIES = ["All", "Influencer & Video", "Social Media", "Branding", "SEO & Ads", "Web Development"];
 
 /* ─────────────────────────────────────────────
    AR CORNER BRACKETS
@@ -48,6 +48,12 @@ export default function PortfolioListingPage() {
 
   const filteredProjects = activeCategory === "All"
     ? PROJECTS
+    : activeCategory === "Influencer & Video"
+    ? PROJECTS.filter((p) =>
+        p.topBadge?.toLowerCase().includes("influencer") ||
+        p.topBadge?.toLowerCase().includes("video") ||
+        p.tags.some((t) => t.toLowerCase().includes("influencer") || t.toLowerCase().includes("video"))
+      )
     : PROJECTS.filter((p) => p.category.toLowerCase() === activeCategory.toLowerCase());
 
   return (
