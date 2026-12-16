@@ -81,6 +81,9 @@ export default function Navbar() {
               <img
                 src="https://res.cloudinary.com/dh6ibke5w/image/upload/v1777274506/botmate-icon_t2vtig.png"
                 alt="BotMate logo"
+                width={160}
+                height={45}
+                decoding="async"
                 className="mobile-logo-img"
               />
             </span>

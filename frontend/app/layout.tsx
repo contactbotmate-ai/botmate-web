@@ -57,6 +57,12 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://res.cloudinary.com" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+        <link
+          rel="preload"
+          as="image"
+          href="https://res.cloudinary.com/dh6ibke5w/image/upload/q_auto,f_auto,w_800/v1777274515/hero-poster_p8qcmr.png"
+          fetchPriority="high"
+        />
       </head>
       <body className={`antialiased bg-[#060a0f] text-white`}>
         <GetStartedProvider>

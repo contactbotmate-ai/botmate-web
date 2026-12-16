@@ -113,7 +113,15 @@ function TrustedBy() {
               className="marquee-brand-item"
               title={b.name}
             >
-              <img src={b.logoUrl} alt={b.name} className="marquee-logo-img" />
+              <img
+                src={b.logoUrl}
+                alt={b.name}
+                width={120}
+                height={38}
+                loading="lazy"
+                decoding="async"
+                className="marquee-logo-img"
+              />
             </Link>
           ))}
         </div>
